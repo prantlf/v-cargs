@@ -340,7 +340,7 @@ The following input fields are available:
 
 ### Advanced
 
-If the transformation of options name to field name [described above](#options) is not enough, the argument name can be assigned to a specific field by the attribute `arg`. For example, set the command-line argument `type` to a field `typ`:
+If the transformation of options name to field name [described above](#options) is not enough, the argument name can be assigned to a specific field by the attribute `Arg`. For example, set the command-line argument `type` to a field `typ`:
 
 ```go
 usage := '...
@@ -351,11 +351,11 @@ Options:
 ...'
 
 struct Opts {
-  typ string [arg: @type]
+  typ string [Arg: @type]
 }
 ```
 
-If you don't want to disable the checks for arithmetic overflow globally, but only for one field, it's possible by the attribute `nooverflow`. For example, set the command-line argument `type` to a field `typ`:
+If you don't want to disable the checks for arithmetic overflow globally, but only for one field, it's possible by the attribute `NoOverflow`. For example, set the command-line argument `type` to a field `typ`:
 
 ```go
 usage := '...
@@ -366,11 +366,11 @@ Options:
 ...'
 
 struct Opts {
-  random i16 [nooverflow]
+  random i16 [NoOverflow]
 }
 ```
 
-If you require an option to be always entered, it's possible by the attribute `required`. For example:
+If you require an option to be always entered, it's possible by the attribute `Required`. For example:
 
 ```go
 usage := '...
@@ -381,11 +381,11 @@ Options:
 ...'
 
 struct Opts {
-  file string [required]
+  file string [Required]
 }
 ```
 
-If you need to supply multiple values for an option and you want to use more condensed syntax then repeating the option on the command line, you can supply all values only once, if there's a separator, which otherwise cannot be present within a value. For example, you can supply two comma-delimited integers as `-n 1,2` by the attribute `split`:
+If you need to supply multiple values for an option and you want to use more condensed syntax then repeating the option on the command line, you can supply all values only once, if there's a separator, which otherwise cannot be present within a value. For example, you can supply two comma-delimited integers as `-n 1,2` by the attribute `Split`:
 
 ```go
 usage := '...
@@ -396,11 +396,11 @@ Options:
 ...'
 
 struct Opts {
-  numbers []int [split]
+  numbers []int [Split: ',']
 }
 ```
 
-The default separator is `,` (comma). If you need a different one, you can choose the separator by the same attribute. For example, you can supply two semicolon-delimited characters as `-c a;b` by the attribute `split`:
+The usual separator is `,` (comma). If you need a different one, you can choose the separator by the same attribute. For example, you can supply two semicolon-delimited characters as `-c a;b` by the attribute `Split`:
 
 ```go
 usage := '...
@@ -411,7 +411,7 @@ Options:
 ...'
 
 struct Opts {
-  numbers []rune [split: ';']
+  numbers []rune [Split: ';']
 }
 ```
 

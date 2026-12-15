@@ -167,9 +167,9 @@ fn check_applied[T](cfg T, applied []Opt) ! {
 		mut arg_name := field.name
 		mut required := false
 		for attr in field.attrs {
-			if attr.starts_with('arg: ') {
+			if attr.starts_with('Arg: ') {
 				arg_name = attr[5..]
-			} else if attr == 'required' {
+			} else if attr == 'Required' {
 				required = true
 			}
 		}
@@ -204,11 +204,11 @@ fn set_val[T](mut cfg T, opt Opt, val string, input Input) ! {
 		mut nooverflow := false
 		mut sep := ''
 		for attr in field.attrs {
-			if attr.starts_with('arg: ') {
+			if attr.starts_with('Arg: ') {
 				arg_name = attr[5..]
-			} else if attr.starts_with('split: ') {
+			} else if attr.starts_with('Split: ') {
 				sep = attr[7..]
-			} else if attr == 'split' {
+			} else if attr == 'Split' {
 				sep = ','
 			} else if attr == 'nooverflow' {
 				nooverflow = true

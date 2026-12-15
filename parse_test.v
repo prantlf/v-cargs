@@ -249,7 +249,7 @@ Options:
 	assert opts.f32 == 9.1
 	assert opts.f64 == 9.2
 	assert opts.rune == `a`
-	assert opts.char == `b`
+	assert opts.char == u8(`b`)
 	assert args == []
 }
 
@@ -423,7 +423,7 @@ Options:
 }
 
 struct Renamed {
-	typ string @[arg: @type]
+	typ string @[Arg: 'type']
 }
 
 fn test_rename_arg() {
@@ -439,12 +439,12 @@ Options:
 	assert opts.typ == 'text'
 }
 
-struct Required {
-	typ string @[arg: @type; required]
+struct RequiredFields {
+	typ string @[Arg: 'type'; Required]
 }
 
 fn test_required_arg() {
-	parse[Required]('
+	parse[RequiredFields]('
 Options:
   -t|--type <type>  file type (textual or binary)
 ', Input{ args: [] }) or {
@@ -507,7 +507,7 @@ Options:
 }
 
 struct DefaultSplit {
-	numbers []int @[split]
+	numbers []int @[Split: ',']
 }
 
 fn test_array_split_default() {
@@ -521,7 +521,7 @@ Options:
 }
 
 struct CustomSplitRune {
-	chars []rune @[split: ';']
+	chars []rune @[Split: ';']
 }
 
 fn test_array_split_custom_rune() {
@@ -535,7 +535,7 @@ Options:
 }
 
 struct CustomSplitChar {
-	chars []char @[split: ';']
+	chars []char @[Split: ';']
 }
 
 fn test_array_split_custom_char() {
@@ -549,7 +549,7 @@ Options:
 }
 
 struct CustomSplit {
-	chars []string @[split: ';']
+	chars []string @[Split: ';']
 }
 
 fn test_array_split_custom() {

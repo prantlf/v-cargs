@@ -7,6 +7,19 @@ import v.reflection { Enum, get_type }
 import prantlf.pcre { NoMatch, RegEx, pcre_compile }
 import prantlf.strutil { replace_u8 }
 
+@[attribute]
+struct Arg {
+	name string
+}
+
+@[attribute]
+struct Required {}
+
+@[attribute]
+struct Split {
+	separator string
+}
+
 pub struct Input {
 pub mut:
 	version                string
@@ -100,9 +113,13 @@ pub fn parse_scanned_to[T](scanned &Scanned, input &Input, mut cfg T) ![]string 
 			} else {
 				return error('malformed argument "${arg}"')
 			}
-			d.log('option "%s" detected', name)
+			if d.is_enabled() {
+				d.log_str('option "${name}" detected')
+			}
 
 			if opt, flag := opts.find_opt_and_flag(name, input) {
+				opt2 := opt
+				flag2 := flag
 				if opt.val != '' {
 					val := if start, end := m.group_bounds(3) {
 						arg[start..end]
@@ -114,8 +131,10 @@ pub fn parse_scanned_to[T](scanned &Scanned, input &Input, mut cfg T) ![]string 
 						i++
 						args[idx]
 					}
-					d.log('value "%s" used', val)
-					set_val(mut cfg, opt, val, input)!
+					if d.is_enabled() {
+						d.log_str('value "${val}" used')
+					}
+					set_val(mut cfg, opt2, val, input)!
 				} else {
 					if _, _ := m.group_bounds(3) {
 						return error('extra value of "${arg}"')
@@ -123,7 +142,7 @@ pub fn parse_scanned_to[T](scanned &Scanned, input &Input, mut cfg T) ![]string 
 					if d.is_enabled() {
 						d.log_str('flag "${flag}" used')
 					}
-					set_flag(mut cfg, opt, flag, input.no_negative_options)!
+					set_flag(mut cfg, opt2, flag2, input.no_negative_options)!
 				}
 				applied << opt
 			} else {
@@ -152,13 +171,17 @@ pub fn scan(usage string, input &Input) !Scanned {
 }
 
 pub fn needs_val(scanned &Scanned, arg_name string) !bool {
-	d.log('check if command-line argument "%s" has a value', arg_name)
+	if d.is_enabled() {
+		d.log_str('check if command-line argument "${arg_name}" has a value')
+	}
 	opt := scanned.opts.find_opt(arg_name) or { return error('unknown option "${arg_name}"') }
 	return opt.val.len != 0
 }
 
 pub fn get_val(scanned &Scanned, arg_name string, def_val string) !string {
-	d.log('get value of command-line argument "%s"', arg_name)
+	if d.is_enabled() {
+		d.log_str('get value of command-line argument "${arg_name}"')
+	}
 	opt := scanned.opts.find_opt(arg_name) or { return error('unknown option "${arg_name}"') }
 	if opt.val == '' {
 		return error('"${arg_name}" supports no value')
@@ -176,7 +199,9 @@ pub fn get_val(scanned &Scanned, arg_name string, def_val string) !string {
 }
 
 pub fn get_flag(scanned &Scanned, arg_name string) !bool {
-	d.log('get command-line flag "%s"', arg_name)
+	if d.is_enabled() {
+		d.log_str('get command-line flag "${arg_name}"')
+	}
 	opt := scanned.opts.find_opt(arg_name) or { return error('unknown option "${arg_name}"') }
 	if opt.val.len != 0 {
 		return error('"${arg_name}" requires a value')
@@ -221,7 +246,9 @@ fn get_arg(scanned &Scanned, opt &Opt) !string {
 			} else {
 				return error('malformed argument "${arg}"')
 			}
-			d.log('option "%s" detected', name)
+			if d.is_enabled() {
+				d.log_str('option "${name}" detected')
+			}
 
 			if opt.has_name(name) {
 				if opt.val.len != 0 {
@@ -235,7 +262,9 @@ fn get_arg(scanned &Scanned, opt &Opt) !string {
 						i++
 						args[idx]
 					}
-					d.log('value "%s" found', val)
+					if d.is_enabled() {
+						d.log_str('value "${val}" found')
+					}
 					return val
 				} else {
 					if _, _ := m.group_bounds(3) {
@@ -254,7 +283,9 @@ fn get_arg(scanned &Scanned, opt &Opt) !string {
 	} else {
 		'flag'
 	}
-	d.log('%s not found', typ)
+	if d.is_enabled() {
+		d.log_str('${typ} not found')
+	}
 	return NoArg{}
 }
 
@@ -273,13 +304,17 @@ fn split_short_opts(opts []Opt, raw_args []string) ![]string {
 		i++
 		if arg.len > 1 && arg[0] == `-` && arg[1] != `-` {
 			if re_cond.matches(arg, 0)! {
-				d.log('splitting "%s" to separate options', arg)
+				if d.is_enabled() {
+					d.log_str('splitting "${arg}" to separate options')
+				}
 				for j := 1; j < arg.len; j++ {
 					args << '-${rune(arg[j])}'
 				}
 				continue
 			} else {
-				d.log('keeping "%s" as single option', arg)
+				if d.is_enabled() {
+					d.log_str('keeping "${arg}" as single option')
+				}
 			}
 		}
 		args << arg
@@ -353,13 +388,13 @@ fn check_applied[T](cfg T, applied []Opt, no_negative bool) ! {
 		mut arg_name := field.name
 		mut required := false
 		for attr in field.attrs {
-			if attr.starts_with('arg: ') {
+			if attr.starts_with('Arg: ') {
 				arg_name = if attr[5] == `'` {
 					attr[6..(attr.len - 1)]
 				} else {
 					attr[5..]
 				}
-			} else if attr == 'required' {
+			} else if attr == 'Required' {
 				required = true
 			}
 		}
@@ -369,8 +404,9 @@ fn check_applied[T](cfg T, applied []Opt, no_negative bool) ! {
 			} else {
 				'not '
 			}
-			d.log('checking field "%s", a %srequired argument "%s"', field.name, not_required,
-				arg_name)
+			if d.is_enabled() {
+				d.log_str('checking field "${field.name}", a ${not_required}required argument "${arg_name}"')
+			}
 		}
 
 		mut found := false
@@ -403,21 +439,21 @@ fn set_val[T](mut cfg T, opt Opt, val string, input &Input) ! {
 		mut nooverflow := false
 		mut sep := ''
 		for attr in field.attrs {
-			if attr.starts_with('arg: ') {
+			if attr.starts_with('Arg: ') {
 				arg_name = if attr[5] == `'` {
 					attr[6..(attr.len - 1)]
 				} else {
 					attr[5..]
 				}
-			} else if attr.starts_with('split: ') {
+			} else if attr.starts_with('Split: ') {
 				sep = if attr[7] == `'` {
 					attr[8..(attr.len - 1)]
 				} else {
 					attr[7..]
 				}
-			} else if attr == 'split' {
+			} else if attr == 'Split' {
 				sep = ','
-			} else if attr == 'nooverflow' {
+			} else if attr == 'NoOverflow' {
 				nooverflow = true
 			}
 		}
@@ -561,7 +597,7 @@ fn set_flag[T](mut cfg T, opt Opt, flag bool, no_negative bool) ! {
 	$for field in T.fields {
 		mut arg_name := field.name
 		for attr in field.attrs {
-			if attr.starts_with('arg: ') {
+			if attr.starts_with('Arg: ') {
 				arg_name = if attr[5] == `'` {
 					attr[6..(attr.len - 1)]
 				} else {
