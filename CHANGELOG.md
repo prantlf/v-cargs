@@ -1,5 +1,21 @@
 # Changes
 
+## [0.9.0](https://github.com/prantlf/v-cargs/compare/v0.8.0...v0.9.0) (2026-12-15)
+
+### Bug Fixes
+
+* Work around bugs in V ([dba70e1](https://github.com/prantlf/v-cargs/commit/dba70e1ac84e7e4023269702230269f538a29b71))
+
+### BREAKING CHANGES
+
+Attribute "nullable" had to be renamed to "Nullable".
+Attribute "nooverflow" had to be renamed to "NoOverflow". Attribute
+"required" had to be renamed to "Required". Attribute "arg" had to be
+renamed to "Arg" and the parameter has to be string, not literal.
+Attribute "split" had to be renmamed to "Split" and it has no default
+value any more. You have to always specify the separator ','. The
+attributes have to be imported to files where they are used.
+
 ## [0.8.0](https://github.com/prantlf/v-cargs/compare/v0.7.5...v0.8.0) (2026-07-20)
 
 ### Features
